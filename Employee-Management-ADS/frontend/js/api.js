@@ -1,10 +1,11 @@
 // REST API client communicating directly with the C++17 backend.
 const ADS_API_BASE = (() => {
-  if (window.location.protocol === "file:") return "http://localhost:8080";
-  if (window.location.port && window.location.port !== "8080") {
-    return `${window.location.protocol}//${window.location.hostname || "localhost"}:8080`;
-  }
-  return "";
+  const { hostname, port, protocol } = window.location;
+  const localHost = hostname === "localhost" || hostname === "127.0.0.1";
+  if (protocol === "file:") return "http://localhost:8080";
+  if (localHost) return port === "8080" ? "" : `http://${hostname}:8080`;
+  if (hostname === "employee-and-record-management.onrender.com") return "";
+  return "https://employee-and-record-management.onrender.com";
 })();
 
 async function adsFetch(path, options = {}) {
