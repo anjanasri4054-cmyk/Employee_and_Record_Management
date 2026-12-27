@@ -45,7 +45,7 @@ const RbtPage = {
         prefix: "rbt",
         operation,
         initialSnapshot: beforeTree || tree,
-        speed: Number(document.getElementById("rbtSpeedSlider").value),
+        speed: Number(document.getElementById("rbtSpeedPreset").value),
         mode: document.getElementById("rbtSimulationMode").value,
       });
     }
@@ -67,20 +67,8 @@ const RbtPage = {
   },
 
   setSpeedPreset(value) {
-    if (value === "custom") {
-      document.getElementById("rbtSpeedSlider").disabled = false;
-      return;
-    }
     const speed = Number(value);
-    document.getElementById("rbtSpeedSlider").value = speed;
-    document.getElementById("rbtSpeedLabel").textContent = `${speed} ms`;
     if (this.player) this.player.setSpeed(speed);
-  },
-
-  setCustomSpeed(value) {
-    document.getElementById("rbtSpeedPreset").value = "custom";
-    document.getElementById("rbtSpeedLabel").textContent = `${value} ms`;
-    if (this.player) this.player.setSpeed(value);
   },
 
   startSimulation() { if (this.player) this.player.start(); },

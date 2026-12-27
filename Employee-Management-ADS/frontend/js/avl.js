@@ -45,7 +45,7 @@ const AvlPage = {
         prefix: "avl",
         operation,
         initialSnapshot: beforeTree || tree,
-        speed: Number(document.getElementById("avlSpeedSlider").value),
+        speed: Number(document.getElementById("avlSpeedPreset").value),
         mode: document.getElementById("avlSimulationMode").value,
       });
     }
@@ -67,20 +67,8 @@ const AvlPage = {
   },
 
   setSpeedPreset(value) {
-    if (value === "custom") {
-      document.getElementById("avlSpeedSlider").disabled = false;
-      return;
-    }
     const speed = Number(value);
-    document.getElementById("avlSpeedSlider").value = speed;
-    document.getElementById("avlSpeedLabel").textContent = `${speed} ms`;
     if (this.player) this.player.setSpeed(speed);
-  },
-
-  setCustomSpeed(value) {
-    document.getElementById("avlSpeedPreset").value = "custom";
-    document.getElementById("avlSpeedLabel").textContent = `${value} ms`;
-    if (this.player) this.player.setSpeed(value);
   },
 
   startSimulation() { if (this.player) this.player.start(); },
