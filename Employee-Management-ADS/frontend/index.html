@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balanced-Tree Employee &amp; Record Management Index</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-title">Balanced-Tree Employee Index</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">Core Application</div>
+      <button class="nav-item active" data-page="dashboard">Home Dashboard</button>
+      <button class="nav-item" data-page="employees">Employee Management</button>
+
+      <div class="nav-group">Balanced Trees &amp; Index</div>
+      <button class="nav-item" data-page="avl">AVL Tree Visualizer</button>
+      <button class="nav-item" data-page="redblack">Red-Black Tree Visualizer</button>
+      <button class="nav-item" data-page="comparison">Tree Comparison</button>
+      <button class="nav-item" data-page="hashtable">Hash Table</button>
+      <button class="nav-item" data-page="batch">Batch Operations</button>
+
+      <div class="nav-group">Analysis &amp; Docs</div>
+      <button class="nav-item" data-page="algorithms">Algorithm Explanation</button>
+      <button class="nav-item" data-page="benchmark">Performance Benchmarking</button>
+      <button class="nav-item" data-page="validation">Testing &amp; Validation</button>
+      <button class="nav-item" data-page="about">About the Project</button>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Home Dashboard</div>
+          <div class="page-subtitle" id="pageSubtitle">Overview of synchronized balanced-tree employee indexes</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-sm" onclick="App.resetSampleDataset()">Reset Dataset</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. HOME DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="grid-4">
+          <div class="kpi"><div class="kpi-label">Total Employees</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-sub">Synchronized across all indexes</div></div>
+          <div class="kpi navy"><div class="kpi-label">Height (AVL / RBT)</div><div class="kpi-value" id="kpiAvlH">—</div><div class="kpi-sub">Strict vs color-balanced</div></div>
+          <div class="kpi orange"><div class="kpi-label">Hash Collisions</div><div class="kpi-value" id="kpiCollisions">—</div><div class="kpi-sub" id="kpiLoad">Load α = —</div></div>
+          <div class="kpi green"><div class="kpi-label">Average Salary</div><div class="kpi-value" id="kpiAvgSalary">—</div><div class="kpi-sub">Computed from AVL inorder</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div><h3 class="card-title">Live Structure Health</h3><div class="card-desc">Actual runtime counts reported by the C++ engine</div></div>
+              <div id="dashValidStatus"><span class="pill pill-teal">Checking…</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr><td><strong>AVL Tree Rotations</strong></td><td class="mono" id="dashAvlRot">0</td></tr>
+                  <tr><td><strong>Red-Black Balancing</strong></td><td class="mono" id="dashRbtRot">0 rot / 0 rec</td></tr>
+                  <tr><td><strong>Unbalanced BST Height</strong></td><td class="mono" id="dashBstH">0</td></tr>
+                  <tr><td><strong>Pending Batch Queue</strong></td><td class="mono" id="dashQueueSize">0</td></tr>
+                  <tr><td><strong>History Linked List Nodes</strong></td><td class="mono" id="dashHistorySize">0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Live Tree Metric Overview</h3>
+            <canvas class="bench-chart" id="dashOverviewChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Quick Launch — Classroom Demonstration</h3><div class="card-desc">Jump straight into live AVL rotations, Red-Black recoloring, or benchmarking</div></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-primary" onclick="App.navigate('employees')">Manage Employees</button>
+            <button class="btn btn-navy" onclick="App.navigate('avl')">AVL Tree Visualizer</button>
+            <button class="btn btn-navy" onclick="App.navigate('redblack')">Red-Black Visualizer</button>
+            <button class="btn" onclick="App.navigate('comparison')">Compare Trees</button>
+            <button class="btn" onclick="App.navigate('hashtable')">Hash Table</button>
+            <button class="btn" onclick="App.navigate('batch')">Batch Queue</button>
+            <button class="btn" onclick="App.navigate('benchmark')">Run Benchmarks</button>
+            <button class="btn" onclick="App.navigate('validation')">Run Tests</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EMPLOYEE MANAGEMENT -->
+      <section class="page" id="page-employees">
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title" id="empFormMode">Add New Employee</h3><div class="card-desc">Updates AVL Tree, Red-Black Tree, BST, Hash Table &amp; History Linked List atomically</div></div>
+          </div>
+          <div class="banner" id="empFeedback" style="display:none;"></div>
+          <form id="empForm">
+            <div class="form-row">
+              <div class="field"><label>Employee ID *</label><input class="input" id="fEmpId" type="number" min="1" required placeholder="e.g., 140" /></div>
+              <div class="field"><label>Employee Name *</label><input class="input" id="fEmpName" type="text" required placeholder="e.g., Riya Verma" /></div>
+              <div class="field"><label>Department *</label><input class="input" id="fEmpDept" type="text" required placeholder="Engineering" /></div>
+              <div class="field"><label>Designation *</label><input class="input" id="fEmpDesig" type="text" required placeholder="Software Engineer" /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>Salary ($) *</label><input class="input" id="fEmpSalary" type="number" min="0" step="100" required placeholder="95000" /></div>
+              <div class="field"><label>Age (18–75) *</label><input class="input" id="fEmpAge" type="number" min="18" max="75" required placeholder="29" /></div>
+              <div class="field"><label>Experience (years) *</label><input class="input" id="fEmpExp" type="number" min="0" step="0.5" required placeholder="4.5" /></div>
+              <div class="field" style="justify-content:flex-end;flex-direction:row;align-items:flex-end;gap:8px;">
+                <button class="btn btn-primary" type="submit" id="empSubmitBtn">Add Employee</button>
+                <button class="btn" type="button" onclick="EmployeePage.clearForm()">Clear</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Search Employee (3-Way Comparison)</h3>
+            <div class="toolbar">
+              <input class="input" id="empSearchId" type="number" placeholder="Enter Employee ID (e.g., 112)" style="flex:1;" />
+              <button class="btn btn-navy" onclick="EmployeePage.searchById()">Search All 3</button>
+            </div>
+            <div id="searchResultBox"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Employee Range Query (Inorder Pruning)</h3>
+            <div class="toolbar">
+              <input class="input" id="rangeMinId" type="number" placeholder="Min ID" value="104" style="width:120px;" />
+              <input class="input" id="rangeMaxId" type="number" placeholder="Max ID" value="118" style="width:120px;" />
+              <button class="btn btn-primary" onclick="EmployeePage.runRangeQuery()">Query Range</button>
+            </div>
+            <div id="rangeResultBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Ordered Employee Report</h3><div class="card-desc">Directly generated via AVL inorder (ascending) or reverse-inorder (descending)</div></div>
+            <div class="toolbar" style="margin:0;">
+              <select class="select" id="empOrderSelect" onchange="EmployeePage.load()">
+                <option value="asc">Ascending by ID</option>
+                <option value="desc">Descending by ID</option>
+              </select>
+              <select class="select" id="empDeptFilter" onchange="EmployeePage.load()">
+                <option value="">All Departments</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Salary</th><th>Age</th><th>Exp.</th><th>Actions</th></tr></thead>
+              <tbody id="empTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Department-Wise Summary</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Department</th><th>Count</th><th>Avg Salary</th><th>Total Payroll</th><th>Avg Exp.</th></tr></thead>
+                <tbody id="deptReportBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Update History (Custom Linked List)</h3>
+            <div class="event-log" id="historyListBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. AVL TREE VISUALIZER -->
+      <section class="page" id="page-avl">
+        <div class="grid-4">
+          <div class="kpi"><div class="kpi-label">AVL Height</div><div class="kpi-value" id="avlHeight">0</div><div class="kpi-sub">Guaranteed O(log N)</div></div>
+          <div class="kpi navy"><div class="kpi-label">Node Count</div><div class="kpi-value" id="avlNodes">0</div><div class="kpi-sub">Unique Employee IDs</div></div>
+          <div class="kpi orange"><div class="kpi-label">Total Rotations</div><div class="kpi-value" id="avlRotations">0</div><div class="kpi-sub" id="avlRotBreakdown">LL:0 RR:0 LR:0 RL:0</div></div>
+          <div class="kpi green"><div class="kpi-label">Validation</div><div style="margin-top:10px;"><span class="pill pill-green" id="avlValidBadge">PASS</span></div><div class="kpi-sub" style="margin-top:8px;">|bf| ≤ 1 at every node</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Live AVL Demonstration &amp; Rotation Presets</h3><div class="card-desc">Every event &amp; snapshot is generated directly by C++ <code>AVLTree</code></div></div>
+          </div>
+          <div class="toolbar operation-toolbar">
+            <input class="input" id="avlQuickId" type="number" placeholder="Employee ID" style="width:140px;" />
+            <button class="btn btn-primary" onclick="AvlPage.quickInsert()">Add Employee</button>
+            <button class="btn btn-navy" onclick="AvlPage.quickSearch()">Search</button>
+            <button class="btn btn-danger" onclick="AvlPage.quickDelete()">Delete</button>
+            <span style="width:12px;"></span>
+            <button class="btn btn-sm" onclick="AvlPage.runPreset('LL')">Demo LL</button>
+            <button class="btn btn-sm" onclick="AvlPage.runPreset('RR')">Demo RR</button>
+            <button class="btn btn-sm" onclick="AvlPage.runPreset('LR')">Demo LR</button>
+            <button class="btn btn-sm" onclick="AvlPage.runPreset('RL')">Demo RL</button>
+            <button class="btn btn-sm" onclick="App.resetSampleDataset()">Reset 12 Sample</button>
+          </div>
+          <div class="banner" id="avlDemoBanner" style="display:none;"></div>
+          <div class="simulation-controls">
+            <div class="toolbar">
+              <label>Mode
+                <select class="select" id="avlSimulationMode" onchange="AvlPage.setMode(this.value)">
+                  <option value="manual" selected>Manual Learning Mode</option>
+                  <option value="auto">Auto Simulation</option>
+                  <option value="explanation">Explanation Mode</option>
+                </select>
+              </label>
+              <label>Speed
+                <select class="select" id="avlSpeedPreset" onchange="AvlPage.setSpeedPreset(this.value)">
+                  <option value="2500" selected>Very Slow · 2500 ms</option>
+                  <option value="1800">Slow · 1800 ms</option>
+                  <option value="1200">Normal · 1200 ms</option>
+                  <option value="700">Fast · 700 ms</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label class="speed-slider-label">Custom delay <span id="avlSpeedLabel">2500 ms</span>
+                <input id="avlSpeedSlider" type="range" min="500" max="5000" step="100" value="2500" oninput="AvlPage.setCustomSpeed(this.value)" aria-label="Custom delay in milliseconds" />
+              </label>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-primary" onclick="AvlPage.startSimulation()">Start Simulation</button>
+              <button class="btn" onclick="AvlPage.pauseSimulation()">Pause</button>
+              <button class="btn" onclick="AvlPage.resumeSimulation()">Resume</button>
+              <button class="btn" id="avlNextButton" onclick="AvlPage.nextStep()">Next Step</button>
+              <button class="btn" onclick="AvlPage.previousStep()">Previous Step</button>
+              <button class="btn" onclick="AvlPage.restartSimulation()">Restart</button>
+              <button class="btn btn-danger" onclick="AvlPage.stopSimulation()">Stop Simulation</button>
+              <button class="btn btn-navy" onclick="AvlPage.autoPlay()">Auto Play</button>
+              <button class="btn presentation-toggle" aria-pressed="false" onclick="TreeViz.togglePresentation()">PRESENTATION MODE</button>
+            </div>
+          </div>
+          <div class="simulation-layout">
+            <div class="tree-stage" id="avlSvgStage"></div>
+            <aside class="simulation-info" aria-live="polite">
+              <div class="simulation-step-heading">CURRENT STEP <strong id="avlSimStep">0 / 0</strong></div>
+              <div class="simulation-progress"><span id="avlSimProgress"></span></div>
+              <div><span class="simulation-label">OPERATION</span><div id="avlSimOperation">Waiting for a C++ operation</div></div>
+              <div><span class="simulation-label">WHAT IS HAPPENING</span><div id="avlSimAction">Choose an operation, then start the simulation.</div></div>
+              <div><span class="simulation-label">WHY</span><div id="avlSimWhy">Manual Learning Mode advances only when you choose a step.</div></div>
+              <div><span class="simulation-label">NODE BEING PROCESSED</span><div id="avlSimNode">—</div></div>
+              <div><span class="simulation-label">NEXT ACTION</span><div id="avlSimNext">The first C++ event is ready to play.</div></div>
+              <div class="simulation-timeline-heading">STEP TIMELINE</div>
+              <div class="event-log simulation-event-log" id="avlEventLog"></div>
+            </aside>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#0f2942;"></span> Balanced Node</span>
+            <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span> Search Path</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706;"></span> Active / Affected Node</span>
+            <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span> Imbalance (|bf| &gt; 1)</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 4. RED-BLACK TREE VISUALIZER -->
+      <section class="page" id="page-redblack">
+        <div class="grid-4">
+          <div class="kpi"><div class="kpi-label">RBT Height</div><div class="kpi-value" id="rbtHeight">0</div><div class="kpi-sub">At most 2·log₂(N+1)</div></div>
+          <div class="kpi navy"><div class="kpi-label">Black Height</div><div class="kpi-value" id="rbtBlackHeight">0</div><div class="kpi-sub">Equal on all root-NIL paths</div></div>
+          <div class="kpi orange"><div class="kpi-label">Rotations / Recolors</div><div class="kpi-value"><span id="rbtRotations">0</span> / <span id="rbtRecolorings">0</span></div><div class="kpi-sub">Fewer rotations on updates</div></div>
+          <div class="kpi green"><div class="kpi-label">Validation</div><div style="margin-top:10px;"><span class="pill pill-green" id="rbtValidBadge">PASS</span></div><div class="kpi-sub" style="margin-top:8px;">Root BLACK · No red-red</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Live Red-Black Demonstration &amp; Fixup Cases</h3><div class="card-desc">Every color, rotation &amp; fixup event comes directly from C++ <code>RedBlackTree</code></div></div>
+          </div>
+          <div class="toolbar operation-toolbar">
+            <input class="input" id="rbtQuickId" type="number" placeholder="Employee ID" style="width:140px;" />
+            <button class="btn btn-primary" onclick="RbtPage.quickInsert()">Add Employee</button>
+            <button class="btn btn-navy" onclick="RbtPage.quickSearch()">Search</button>
+            <button class="btn btn-danger" onclick="RbtPage.quickDelete()">Delete</button>
+            <span style="width:12px;"></span>
+            <button class="btn btn-sm" onclick="RbtPage.runPreset('RED_UNCLE')">Case 1: Red Uncle</button>
+            <button class="btn btn-sm" onclick="RbtPage.runPreset('LINE_ROTATE')">Case 3: Line Rotate</button>
+            <button class="btn btn-sm" onclick="RbtPage.runPreset('TRIANGLE_ROTATE')">Case 2+3: Triangle</button>
+            <button class="btn btn-sm" onclick="RbtPage.runPreset('DELETE_FIXUP')">Delete Fixup</button>
+            <button class="btn btn-sm" onclick="App.resetSampleDataset()">Reset 12 Sample</button>
+          </div>
+          <div class="banner" id="rbtDemoBanner" style="display:none;"></div>
+          <div class="simulation-controls">
+            <div class="toolbar">
+              <label>Mode
+                <select class="select" id="rbtSimulationMode" onchange="RbtPage.setMode(this.value)">
+                  <option value="manual" selected>Manual Learning Mode</option>
+                  <option value="auto">Auto Simulation</option>
+                  <option value="explanation">Explanation Mode</option>
+                </select>
+              </label>
+              <label>Speed
+                <select class="select" id="rbtSpeedPreset" onchange="RbtPage.setSpeedPreset(this.value)">
+                  <option value="2500" selected>Very Slow · 2500 ms</option>
+                  <option value="1800">Slow · 1800 ms</option>
+                  <option value="1200">Normal · 1200 ms</option>
+                  <option value="700">Fast · 700 ms</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label class="speed-slider-label">Custom delay <span id="rbtSpeedLabel">2500 ms</span>
+                <input id="rbtSpeedSlider" type="range" min="500" max="5000" step="100" value="2500" oninput="RbtPage.setCustomSpeed(this.value)" aria-label="Custom delay in milliseconds" />
+              </label>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-primary" onclick="RbtPage.startSimulation()">Start Simulation</button>
+              <button class="btn" onclick="RbtPage.pauseSimulation()">Pause</button>
+              <button class="btn" onclick="RbtPage.resumeSimulation()">Resume</button>
+              <button class="btn" id="rbtNextButton" onclick="RbtPage.nextStep()">Next Step</button>
+              <button class="btn" onclick="RbtPage.previousStep()">Previous Step</button>
+              <button class="btn" onclick="RbtPage.restartSimulation()">Restart</button>
+              <button class="btn btn-danger" onclick="RbtPage.stopSimulation()">Stop Simulation</button>
+              <button class="btn btn-navy" onclick="RbtPage.autoPlay()">Auto Play</button>
+              <button class="btn presentation-toggle" aria-pressed="false" onclick="TreeViz.togglePresentation()">PRESENTATION MODE</button>
+            </div>
+          </div>
+          <div class="simulation-layout">
+            <div class="tree-stage" id="rbtSvgStage"></div>
+            <aside class="simulation-info" aria-live="polite">
+              <div class="simulation-step-heading">CURRENT STEP <strong id="rbtSimStep">0 / 0</strong></div>
+              <div class="simulation-progress"><span id="rbtSimProgress"></span></div>
+              <div><span class="simulation-label">OPERATION</span><div id="rbtSimOperation">Waiting for a C++ operation</div></div>
+              <div><span class="simulation-label">WHAT IS HAPPENING</span><div id="rbtSimAction">Choose an operation, then start the simulation.</div></div>
+              <div><span class="simulation-label">WHY</span><div id="rbtSimWhy">Manual Learning Mode advances only when you choose a step.</div></div>
+              <div><span class="simulation-label">NODE BEING PROCESSED</span><div id="rbtSimNode">—</div></div>
+              <div><span class="simulation-label">NEXT ACTION</span><div id="rbtSimNext">The first C++ event is ready to play.</div></div>
+              <div class="simulation-timeline-heading">STEP TIMELINE</div>
+              <div class="event-log simulation-event-log" id="rbtEventLog"></div>
+            </aside>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#0f172a;"></span> BLACK Node</span>
+            <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span> RED Node</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span> Active Event Node</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 5. TREE COMPARISON -->
+      <section class="page" id="page-comparison">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Measured Comparison: AVL Tree vs Red-Black Tree vs BST</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>AVL Tree</th><th>Red-Black Tree</th><th>Unbalanced BST Baseline</th></tr></thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Live Metric Chart</h3>
+            <canvas class="bench-chart" id="compareChart"></canvas>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">AVL vs Red-Black Engineering Trade-offs</h3>
+            <ul style="margin:0;padding-left:18px;color:#334155;font-size:13px;line-height:1.65;">
+              <li><strong>Strictness:</strong> AVL enforces |bf| ≤ 1 (max height ≈ 1.44·log₂N); Red-Black allows height up to 2·log₂(N+1).</li>
+              <li><strong>Updates:</strong> Red-Black Trees typically perform fewer rotations during heavy insert/delete workloads because recoloring fixes many violations.</li>
+              <li><strong>Lookups:</strong> AVL Trees tend to be slightly shallower, offering marginally fewer comparisons in read-heavy workloads.</li>
+              <li><strong>Real-world usage:</strong> Databases &amp; read-heavy indexes often favor AVL; Linux kernel, Java <code>TreeMap</code> &amp; C++ <code>std::map</code> use Red-Black Trees.</li>
+            </ul>
+            <div class="card card-muted" style="margin:14px 0 0;padding:12px;" id="bstTraversalsBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. HASH TABLE -->
+      <section class="page" id="page-hashtable">
+        <div class="grid-4">
+          <div class="kpi"><div class="kpi-label">Bucket Capacity</div><div class="kpi-value" id="hashCap">17</div><div class="kpi-sub mono" id="hashFormula">h(id) = id % 17</div></div>
+          <div class="kpi navy"><div class="kpi-label">Stored Keys</div><div class="kpi-value" id="hashSize">0</div><div class="kpi-sub">Matches AVL &amp; RBT count</div></div>
+          <div class="kpi orange"><div class="kpi-label">Collisions</div><div class="kpi-value" id="hashCollisions">0</div><div class="kpi-sub">Separate chaining nodes</div></div>
+          <div class="kpi green"><div class="kpi-label">Load Factor (α)</div><div class="kpi-value" id="hashLoad">0.00</div><div class="kpi-sub">Expected O(1 + α) lookup</div></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input class="input" id="hashSearchInput" type="number" placeholder="Search Employee ID in Hash Table" style="width:260px;" />
+            <button class="btn btn-primary" onclick="HashPage.lookup()">Lookup &amp; Compare vs Trees</button>
+          </div>
+          <div id="hashLookupResult"></div>
+          <div class="bucket-list" id="hashBucketsBox"></div>
+        </div>
+
+        <div class="card card-muted">
+          <h4 class="card-title">Hashing vs Balanced Trees</h4>
+          <p style="margin:6px 0 0;color:#334155;font-size:13px;">Our custom hash table provides expected <strong>O(1)</strong> point lookups by Employee ID, handling collisions via linked-list separate chaining. However, in the worst case (all keys colliding into one bucket), lookup degrades to <strong>O(N)</strong>, and hash tables cannot efficiently answer ordered traversals or <strong>range queries [minId, maxId]</strong>—which is why AVL and Red-Black Trees remain essential.</p>
+        </div>
+      </section>
+
+      <!-- 7. BATCH OPERATIONS -->
+      <section class="page" id="page-batch">
+        <div class="grid-3">
+          <div class="kpi"><div class="kpi-label">Pending Queue Size</div><div class="kpi-value" id="queueSize">0</div><div class="kpi-sub">Custom FIFO Linked Queue</div></div>
+          <div class="kpi navy"><div class="kpi-label">Queue Front (Next Out)</div><div class="kpi-value" style="font-size:16px;" id="queueFront">Empty</div><div class="kpi-sub">First-In, First-Out</div></div>
+          <div class="kpi orange"><div class="kpi-label">Queue Rear (Last In)</div><div class="kpi-value" style="font-size:16px;" id="queueRear">Empty</div><div class="kpi-sub">Appended in O(1)</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Enqueue Batch Employee Operation</h3>
+            <div class="toolbar" style="margin:0;">
+              <button class="btn btn-sm" onclick="BatchPage.loadDemoBatch()">Load 4-Step Demo Batch</button>
+              <button class="btn btn-sm btn-primary" onclick="BatchPage.process()">Process Batch (FIFO)</button>
+              <button class="btn btn-sm btn-danger" onclick="BatchPage.clear()">Clear Queue</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Operation</label><select class="select" id="batchType"><option value="INSERT">INSERT</option><option value="UPDATE">UPDATE</option><option value="DELETE">DELETE</option></select></div>
+            <div class="field"><label>Employee ID</label><input class="input" id="batchId" type="number" placeholder="201" /></div>
+            <div class="field"><label>Name</label><input class="input" id="batchName" type="text" placeholder="Karan Gill" /></div>
+            <div class="field"><label>Department</label><input class="input" id="batchDept" type="text" placeholder="Engineering" /></div>
+          </div>
+          <div class="toolbar">
+            <input class="input" id="batchSalary" type="number" placeholder="Salary (e.g., 98000)" style="width:190px;" />
+            <button class="btn btn-navy" onclick="BatchPage.enqueue()">Enqueue Operation</button>
+          </div>
+          <div class="queue-strip" id="queueStrip"></div>
+          <div id="batchResultsBox" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- 8. ALGORITHM EXPLANATION -->
+      <section class="page" id="page-algorithms">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">AVL Tree (Height-Balanced BST)</h3>
+            <p style="font-size:13px;color:#334155;">Every node stores its subtree height and computes <code>bf = height(left) - height(right)</code>. Whenever an insert or delete pushes <code>|bf| &gt; 1</code>, one of four rotations restores balance:</p>
+            <ul style="font-size:13px;color:#334155;padding-left:18px;">
+              <li><strong>LL Case:</strong> Single Right Rotation around the unbalanced node.</li>
+              <li><strong>RR Case:</strong> Single Left Rotation around the unbalanced node.</li>
+              <li><strong>LR Case:</strong> Left Rotation on left child, then Right Rotation on node.</li>
+              <li><strong>RL Case:</strong> Right Rotation on right child, then Left Rotation on node.</li>
+            </ul>
+            <div><span class="pill pill-teal">Search/Insert/Delete: O(log N)</span> <span class="pill pill-navy">Space: O(N)</span></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Red-Black Tree (Color-Balanced BST)</h3>
+            <p style="font-size:13px;color:#334155;">Uses 5 invariants with a shared BLACK sentinel NIL leaf to guarantee no path is more than twice as long as any other:</p>
+            <ol style="font-size:13px;color:#334155;padding-left:18px;">
+              <li>Every node is either RED or BLACK.</li>
+              <li>The root node is always BLACK.</li>
+              <li>All NIL leaves are BLACK.</li>
+              <li>No RED node can have a RED child.</li>
+              <li>Every path from a node to NIL contains the same number of BLACK nodes (black-height).</li>
+            </ol>
+            <div><span class="pill pill-teal">Search/Insert/Delete: O(log N)</span> <span class="pill pill-navy">≤ 2 rotations on insert</span></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Custom Hash Table (Separate Chaining)</h3>
+            <p style="font-size:13px;color:#334155;">Maps Employee IDs to buckets with <code>h(id) = |id| % capacity</code>. Collisions prepend a dynamically allocated node to the bucket's singly linked list.</p>
+            <div><span class="pill pill-green">Avg: O(1)</span> <span class="pill pill-orange">Worst: O(N)</span></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">FIFO Queue &amp; History Linked List</h3>
+            <p style="font-size:13px;color:#334155;"><strong>Queue:</strong> Tracks <code>front</code> and <code>rear</code> pointers for O(1) enqueue/dequeue of pending batch operations.<br/><strong>Linked List:</strong> Prepends employee modification logs in O(1) for full audit traversal.</p>
+            <div><span class="pill pill-teal">Enqueue/Dequeue/Log: O(1)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. PERFORMANCE BENCHMARKING -->
+      <section class="page" id="page-benchmark">
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Experimental Benchmarking (C++ <code>std::chrono</code>)</h3><div class="card-desc">Runs isolated trees without modifying your live employee records</div></div>
+          </div>
+          <div class="toolbar">
+            <select class="select" id="benchSize">
+              <option value="100">100 employees</option>
+              <option value="1000" selected>1,000 employees</option>
+              <option value="5000">5,000 employees</option>
+              <option value="10000">10,000 employees</option>
+              <option value="50000">50,000 employees</option>
+            </select>
+            <select class="select" id="benchPattern">
+              <option value="random">Random Employee IDs</option>
+              <option value="sorted">Sorted Employee IDs</option>
+              <option value="reverse">Reverse-Sorted IDs</option>
+              <option value="duplicates">Duplicate-Heavy Input</option>
+              <option value="mixed">Repeated Insert/Delete</option>
+            </select>
+            <button class="btn btn-primary" id="benchRunBtn" onclick="BenchmarkPage.run()">Run Benchmark</button>
+          </div>
+          <div id="benchSummary"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Structure</th><th>Insert</th><th>Search</th><th>Delete</th><th>Height</th><th>Rotations / Coll.</th><th>Comparisons</th><th>Valid / α</th></tr></thead>
+              <tbody id="benchTableBody"><tr><td colspan="8" style="text-align:center;color:#64748b;padding:20px;">Choose a dataset size and input pattern, then click Run Benchmark.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card"><canvas class="bench-chart" id="benchTimeChart"></canvas></div>
+          <div class="card"><canvas class="bench-chart" id="benchRotChart"></canvas></div>
+        </div>
+        <div class="card card-muted" style="font-size:12.5px;color:#475569;">
+          <strong>Note on Complexity vs Measurement:</strong> A single wall-clock timing does not mathematically prove Big-O complexity due to CPU caching, OS scheduling, and compiler optimizations. Compare trends across dataset sizes (100 → 50,000) alongside theoretical bounds: AVL O(log N) height ≤ 1.44 log₂N, Red-Black O(log N) height ≤ 2 log₂N, Hash expected O(1).
+        </div>
+      </section>
+
+      <!-- 10. TESTING & VALIDATION -->
+      <section class="page" id="page-validation">
+        <div class="banner" id="consistencyBanner">Checking live invariants…</div>
+        <div class="grid-3" id="liveValidationCards"></div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">Automated Edge-Case Test Suite</h3><div class="card-desc">Runs 14 deterministic C++ tests across empty, single, duplicate, sorted, random, delete &amp; stress scenarios</div></div>
+            <button class="btn btn-primary" id="runTestsBtn" onclick="ValidationPage.runSuite()">Run All 14 Automated Tests</button>
+          </div>
+          <div id="testSuiteBanner"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Test Case</th><th>Status</th><th>Measured Detail</th></tr></thead>
+              <tbody id="testSuiteBody"><tr><td colspan="3" style="text-align:center;color:#64748b;padding:18px;">Click "Run All 14 Automated Tests" to execute the C++ test harness.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. ABOUT THE PROJECT -->
+      <section class="page" id="page-about">
+        <div class="card">
+          <h3 class="card-title">Balanced-Tree Employee and Record Management Index</h3>
+          <p style="font-size:13.5px;color:#334155;">A complete Advanced Data Structures academic project built with <strong>C++17</strong>, <strong>CMake</strong>, custom raw-pointer data structures (NO <code>std::map</code>, <code>std::set</code>, <code>std::unordered_map</code>, or <code>std::priority_queue</code>), a lightweight HTTP/JSON REST server, and a clean responsive <strong>HTML/CSS/Vanilla JS</strong> frontend.</p>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="card card-muted" style="margin:0;">
+              <h4 class="card-title" style="margin-bottom:6px;">Viva Preparation Checklist</h4>
+              <ol style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.65;">
+                <li><strong>Why AVL &amp; Red-Black?</strong> Unbalanced BSTs degrade to O(N) on sorted IDs; balanced trees guarantee O(log N).</li>
+                <li><strong>AVL Rotations:</strong> LL/RR use 1 rotation; LR/RL use 2 rotations whenever |bf| &gt; 1.</li>
+                <li><strong>Red-Black Balancing:</strong> Enforces black root, no double-red, and uniform black-height via recoloring + rotations.</li>
+                <li><strong>Why Hash Table?</strong> Expected O(1) exact ID lookups to contrast against O(log N) ordered trees.</li>
+              </ol>
+            </div>
+            <div class="card card-muted" style="margin:0;">
+              <h4 class="card-title" style="margin-bottom:6px;">System Consistency &amp; Scaling</h4>
+              <ol start="5" style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.65;">
+                <li><strong>Why Queue?</strong> Executes queued batch Insert/Update/Delete requests fairly in FIFO arrival order.</li>
+                <li><strong>Consistency:</strong> <code>EmployeeManager</code> updates AVL, RBT, BST, Hash Table, and History Linked List together; ID edits delete old key and reinsert new key.</li>
+                <li><strong>Performance:</strong> Measured via C++ <code>std::chrono::steady_clock</code> alongside actual rotation, comparison, and collision counters.</li>
+                <li><strong>Scaling:</strong> Even at 50,000 sorted employees, AVL &amp; RBT stay shallow (~16–20 levels) while unbalanced BST collapses to 50,000 levels.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script src="js/api.js"></script>
+<script src="js/visualization.js"></script>
+<script src="js/employee.js"></script>
+<script src="js/avl.js"></script>
+<script src="js/redblack.js"></script>
+<script src="js/comparison.js"></script>
+<script src="js/benchmark.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
